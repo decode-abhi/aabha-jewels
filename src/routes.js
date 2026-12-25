@@ -5,12 +5,13 @@ module.exports=c=>{
  const r=express.Router(),P=c.get('products'),C=c.get('categories'),S=c.get('orderService');
  const page=async(res,t,b)=>res.send(layout(t,b,await C.all()));
  r.get('/',async(q,res)=>{const n=Math.max(1,parseInt(q.query.page)||1),{cat='',s=''}=q.query;
-  await page(res,'Aabha Jewels',`${home(await C.all(),!cat&&!s&&n===1)}<form><input name=s placeholder="Search jewellery" value="${e(s)}"><button>Search</button></form>${grid(await P.list({cat,search:s,page:n}))}
+  await page(res,'Aabha Jewels',`${home(await C.all(),!cat&&!s&&n===1)}${grid(await P.list({cat,search:s,page:n}))}
   <p>${n>1?`<a href="?cat=${e(cat)}&s=${e(s)}&page=${n-1}">Previous</a> `:''}<a href="?cat=${e(cat)}&s=${e(s)}&page=${n+1}">Next</a>`)});
  r.get('/product/:id',async(q,res)=>{const p=await P.get(q.params.id);if(!p?.active)return res.sendStatus(404);
   await page(res,p.name,`<div class=detail><div><img src="${e(img(p))}" alt="${e(p.name)}">${p.video?`<video controls src="/media/${e(p.video)}"></video>`:''}</div><div><h1>${e(p.name)}</h1><h2>${inr(p.price)}</h2><p>${e(p.description)}<p>${p.stock} in stock<form method=post action=/cart><input type=hidden name=id value=${p.id}><button>Add to cart</button></form></div></div>`)});
  r.use(express.static(path.join(__dirname,'../frontend/public')));
  r.get('/category-art/:slug',(q,res)=>res.type('svg').send(art(q.params.slug,0)));
+ r.get('/category-image/:slug',async(q,res)=>{const p=(await P.list({cat:q.params.slug})).find(x=>x.image);res.redirect(p?'/media/'+p.image:'/category-art/'+encodeURIComponent(q.params.slug))});
  r.get('/placeholder/:id',async(q,res)=>{const p=await P.get(q.params.id),k=(await C.all()).find(x=>x.id===p?.category_id);res.type('svg').send(art(k?.slug,+q.params.id||0))});
  r.get('/media/:f',async(q,res)=>{let b;try{b=await c.get('media').get(q.params.f)}catch{return res.sendStatus(404)}
   res.type(path.extname(q.params.f)).set({'cache-control':'max-age=86400','accept-ranges':'bytes','x-content-type-options':'nosniff'});
