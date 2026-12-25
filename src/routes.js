@@ -3,9 +3,9 @@ const {e,inr,img,layout,grid,home,adminView}=require('../frontend/views');
 const art=require('../frontend/art');
 module.exports=c=>{
  const r=express.Router(),P=c.get('products'),C=c.get('categories'),S=c.get('orderService');
- const page=async(res,t,b)=>res.send(layout(t,b,await C.all()));
+ const page=async(res,t,b)=>res.send(layout(t,b,await C.live()));
  r.get('/',async(q,res)=>{const n=Math.max(1,parseInt(q.query.page)||1),{cat='',s=''}=q.query;
-  await page(res,'Aabha Jewels',`${home(await C.all(),!cat&&!s&&n===1)}${grid(await P.list({cat,search:s,page:n}))}
+  await page(res,'Happy Jewellers',`${home(await C.live(),!cat&&!s&&n===1)}${grid(await P.list({cat,search:s,page:n}))}
   <p>${n>1?`<a href="?cat=${e(cat)}&s=${e(s)}&page=${n-1}">Previous</a> `:''}<a href="?cat=${e(cat)}&s=${e(s)}&page=${n+1}">Next</a>`)});
  r.get('/product/:id',async(q,res)=>{const p=await P.get(q.params.id);if(!p?.active)return res.sendStatus(404);
   await page(res,p.name,`<div class=detail><div><img src="${e(img(p))}" alt="${e(p.name)}">${p.video?`<video controls src="/media/${e(p.video)}"></video>`:''}</div><div><h1>${e(p.name)}</h1><h2>${inr(p.price)}</h2><p>${e(p.description)}<p>${p.stock} in stock<form method=post action=/cart><input type=hidden name=id value=${p.id}><button>Add to cart</button></form></div></div>`)});
@@ -23,7 +23,7 @@ module.exports=c=>{
  r.post('/checkout',async(q,res)=>{const o=await S.place(q.session.cart||{},q.body,q.body.method);q.session.cart={};
   let info;try{info=await S.pay_start(o)}catch(x){await S.setStatus(o.id,'cancelled');throw x}
   if(!info.ref)return page(res,'Order placed',`<h1>Order #${o.id} placed</h1><p>Total ${inr(o.total)}`);
-  const opts=JSON.stringify({key:info.key,order_id:info.ref,name:'Aabha Jewels'});
+  const opts=JSON.stringify({key:info.key,order_id:info.ref,name:'Happy Jewellers'});
   await page(res,'Pay',`<h1>Pay ${inr(o.total)}</h1><form id=f method=post action=/pay/${o.id}><input type=hidden name=pid><input type=hidden name=sig></form><button id=b>Pay now</button><script src=https://checkout.razorpay.com/v1/checkout.js></script><script>b.onclick=()=>new Razorpay({...${opts},handler:x=>{f.pid.value=x.razorpay_payment_id;f.sig.value=x.razorpay_signature;f.submit()}}).open()</script>`)});
  r.post('/pay/:id',async(q,res)=>{await S.confirm(+q.params.id,q.body.pid,q.body.sig);await page(res,'Paid','<h1>Payment received</h1>')});
 

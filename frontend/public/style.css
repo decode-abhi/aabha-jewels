@@ -16,3 +16,9 @@ main{padding:24px 4vw;max-width:1320px;margin:auto}
 input,select,textarea,button{font:inherit;padding:11px 14px;margin:4px;border:1px solid #d8ced4;max-width:100%}button{background:var(--plum);border-color:var(--plum);color:#fff;cursor:pointer}button:hover{background:var(--gold)}
 table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #e9e2e6}.scroll{overflow-x:auto}
 footer{background:var(--plum);color:#fff;padding:40px 4vw;margin-top:64px;text-align:center}
+.bar{background:#000}.logo img{height:52px;display:block}.top form{justify-content:center}.top input{flex:1;max-width:520px;border-radius:8px}
+nav{justify-content:safe center}.slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:-24px calc(50% - 50vw) 0;scrollbar-width:none}.slider img{width:100vw;flex:none;scroll-snap-align:start}
+.tiles img{border-radius:50%}.grid img{border-radius:10px;transition:transform .2s}.grid a:hover img{transform:scale(1.03)}
+.trust{display:flex;flex-wrap:wrap;justify-content:space-around;gap:16px;background:var(--mist);padding:24px;margin-top:48px;border-radius:10px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-around;gap:32px;text-align:left}body{overflow-x:hidden}
+.wa{position:fixed;right:16px;bottom:16px;background:#128c4a;color:#fff;padding:12px 18px;border-radius:30px;z-index:9}

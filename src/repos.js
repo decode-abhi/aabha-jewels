@@ -11,6 +11,7 @@ class ProductRepo extends Repo{
 }
 class CategoryRepo extends Repo{
   all(){return this.q('SELECT * FROM categories ORDER BY name')}
+  live(){return this.q('SELECT * FROM categories c WHERE EXISTS(SELECT 1 FROM products p WHERE p.category_id=c.id AND p.active) ORDER BY name')}
   add(n){return this.q('INSERT INTO categories(name,slug) VALUES($1,$2) ON CONFLICT DO NOTHING',[n,n.toLowerCase().replace(/[^a-z0-9]+/g,'-')])}
   rename(id,n){return this.q('UPDATE categories SET name=$2 WHERE id=$1',[id,n])}
   remove(id){return this.q('DELETE FROM categories WHERE id=$1 AND NOT EXISTS(SELECT 1 FROM products WHERE category_id=$1)',[id])}

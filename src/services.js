@@ -9,7 +9,7 @@ class Razorpay extends PaymentStrategy{
     body:JSON.stringify({amount:o.total*100,currency:'INR',receipt:'order_'+o.id})});if(!r.ok)throw Error('Razorpay order failed');return{ref:(await r.json()).id,key:this.id}}
   verify(ref,pid,sig){const h=crypto.createHmac('sha256',this.secret).update(ref+'|'+pid).digest('hex');return h===sig}
 }
-const payments=e=>({cod:new Cod(),mock:new Mock(),...(e.RAZORPAY_KEY_ID&&{razorpay:new Razorpay(e.RAZORPAY_KEY_ID,e.RAZORPAY_KEY_SECRET)})});
+const payments=e=>({cod:new Cod(),...(e.ALLOW_TEST_PAYMENT==='true'&&{mock:new Mock()}),...(e.RAZORPAY_KEY_ID&&{razorpay:new Razorpay(e.RAZORPAY_KEY_ID,e.RAZORPAY_KEY_SECRET)})});
 class OrderService{
   constructor(db,repo,pay){Object.assign(this,{db,repo,pay})}
   async tx(fn){const c=await this.db.connect();try{await c.query('BEGIN');const r=await fn(c);await c.query('COMMIT');return r}
