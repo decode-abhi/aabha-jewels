@@ -1,12 +1,12 @@
 const express=require('express'),multer=require('multer'),crypto=require('crypto'),path=require('path');
-const {e,inr,img,layout,grid,home,adminView}=require('../frontend/views');
+const {e,inr,img,layout,grid,home,toolbar,adminView}=require('../frontend/views');
 const art=require('../frontend/art');
 module.exports=c=>{
  const r=express.Router(),P=c.get('products'),C=c.get('categories'),S=c.get('orderService');
- const page=async(res,t,b)=>res.send(layout(t,b,await C.live()));
- r.get('/',async(q,res)=>{const n=Math.max(1,parseInt(q.query.page)||1),{cat='',s=''}=q.query;
-  await page(res,'Happy Jewellers',`${home(await C.live(),!cat&&!s&&n===1)}${grid(await P.list({cat,search:s,page:n}))}
-  <p>${n>1?`<a href="?cat=${e(cat)}&s=${e(s)}&page=${n-1}">Previous</a> `:''}<a href="?cat=${e(cat)}&s=${e(s)}&page=${n+1}">Next</a>`)});
+ const page=async(res,t,b)=>res.send(layout(t,b,await C.live(),Object.values(res.req.session.cart||{}).reduce((a,n)=>a+n,0)));
+ r.get('/',async(q,res)=>{const n=Math.max(1,parseInt(q.query.page)||1),{cat='',s='',min='',max='',sort=''}=q.query,qs=o=>'?'+new URLSearchParams({cat,s,min,max,sort,...o});
+  await page(res,'Happy Jewellers',`${home(await C.live(),!cat&&!s&&!min&&!max&&!sort&&n===1)}${toolbar({cat,min,max,sort,qs})}${grid(await P.list({cat,search:s,page:n,min,max,sort}))}
+  <p>${n>1?`<a href="${e(qs({page:n-1}))}">Previous</a> `:''}<a href="${e(qs({page:n+1}))}">Next</a>`)});
  r.get('/product/:id',async(q,res)=>{const p=await P.get(q.params.id);if(!p?.active)return res.sendStatus(404);
   await page(res,p.name,`<div class=detail><div><img src="${e(img(p))}" alt="${e(p.name)}">${p.video?`<video controls src="/media/${e(p.video)}"></video>`:''}</div><div><h1>${e(p.name)}</h1><h2>${inr(p.price)}</h2><p>${e(p.description)}<p>${p.stock} in stock<form method=post action=/cart><input type=hidden name=id value=${p.id}><button>Add to cart</button></form></div></div>`)});
  r.use(express.static(path.join(__dirname,'../frontend/public')));

@@ -1,8 +1,9 @@
 class Repo{constructor(db){this.db=db} async q(s,p){return (await this.db.query(s,p)).rows}}
 class ProductRepo extends Repo{
-  list({cat,search,all,page=1}={}){return this.q(`SELECT p.*,c.name category FROM products p JOIN categories c ON c.id=p.category_id
-    WHERE ($1::text IS NULL OR c.slug=$1) AND ($2::text IS NULL OR p.name ILIKE '%'||$2||'%') AND (p.active OR $3)
-    ORDER BY p.id DESC LIMIT 24 OFFSET $4`,[cat||null,search||null,!!all,(Math.max(1,parseInt(page)||1)-1)*24])}
+  list({cat,search,all,page=1,min,max,sort}={}){
+    const order={low:'p.price',high:'p.price DESC'}[sort]||'p.id DESC';return this.q(`SELECT p.*,c.name category FROM products p JOIN categories c ON c.id=p.category_id
+    WHERE ($1::text IS NULL OR c.slug=$1) AND ($2::text IS NULL OR p.name ILIKE '%'||$2||'%') AND (p.active OR $3) AND p.price BETWEEN $5 AND $6
+    ORDER BY ${order} LIMIT 24 OFFSET $4`,[cat||null,search||null,!!all,(Math.max(1,parseInt(page)||1)-1)*24,+min||0,+max||2e9])}
   async get(id){return (await this.q('SELECT * FROM products WHERE id=$1',[+id||0]))[0]}
   async save(id,d){const v=[d.name,d.category_id,d.price,d.stock,d.description,d.active==='on',d.image||null,d.video||null];
     return id?this.q(`UPDATE products SET name=$1,category_id=$2,price=$3,stock=$4,description=$5,active=$6,image=COALESCE($7,image),video=COALESCE($8,video) WHERE id=$9`,[...v,id])
